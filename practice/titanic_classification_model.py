@@ -127,3 +127,22 @@ for t in thresholds:
 
 thresholds_df = pd.DataFrame(result).round(2)
 print(thresholds_df.head())
+
+# plotting
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    thresholds_df["threshold"],
+    thresholds_df[["accuracy", "precision", "recall"]],
+    marker="o",
+    label=["Accuracy", "Precision", "Recall"]
+)
+plt.xlabel("Threshold")
+plt.ylabel("Score")
+plt.title("Validation metrics by threshold")
+plt.ylim(0, 1)
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
