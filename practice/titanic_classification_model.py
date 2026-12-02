@@ -9,7 +9,7 @@ data = pd.DataFrame(pd.read_csv("C:/Users/VICTUS/Desktop/cleaned_datasets/titani
 data.info()
 
 # separating features and target
-numeric_cols = ["age", "siblings_spouces", "parents_children", "fare", "pclass"]
+numeric_cols = ["age", "siblings_spouses", "parents_children", "fare", "pclass"]
 categoric_cols = ["sex", "embarked"]
 
 X = data[numeric_cols + categoric_cols]
@@ -23,3 +23,9 @@ X_train, X_val, y_train, y_val = train_test_split(
     X_train, y_train, test_size=0.2, random_state=42, stratify=y_train
 )
 
+# plotting survivals
+
+print(f"Percentage of survived and non-survived passengers: {data["survived"].value_counts(normalize=True)}")
+data["survived"].value_counts().plot(kind="bar")
+plt.xticks([0, 1], ["Not survived", "Survived"], rotation=0)
+plt.show()
