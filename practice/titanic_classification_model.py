@@ -55,3 +55,14 @@ tree_model = Pipeline([
     ("prep", preprocessor),
     ("model", DecisionTreeClassifier(max_depth=4, random_state=42))
 ])
+
+# fitting model
+tree_model.fit(X_train, y_train)
+
+# most importance features
+feature_names = tree_model.named_steps["prep"].get_feature_names_out()
+feature_importances = tree_model.named_steps["model"].feature_importances_
+
+features_series = pd.Series(feature_importances, index=feature_names).sort_values(ascending=False)
+
+print(features_series.head(10))
