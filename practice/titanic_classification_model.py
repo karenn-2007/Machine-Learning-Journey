@@ -37,10 +37,10 @@ X_train, X_val, y_train, y_val = train_test_split(
 # plotting survivals
 
 print(f"Percentage of survived and non-survived passengers: {data["survived"].value_counts(normalize=True)}")
-data["survived"].value_counts().plot(kind="bar")
-plt.xticks([0, 1], ["Not survived", "Survived"], rotation=0)
-plt.ylabel("Number of passengers")
-plt.show()
+# data["survived"].value_counts().plot(kind="bar")
+# plt.xticks([0, 1], ["Not survived", "Survived"], rotation=0)
+# plt.ylabel("Number of passengers")
+# plt.show()
 
 # one-hot encoding for categorical columns
 
@@ -66,3 +66,15 @@ feature_importances = tree_model.named_steps["model"].feature_importances_
 features_series = pd.Series(feature_importances, index=feature_names).sort_values(ascending=False)
 
 print(features_series.head(10))
+
+# plotting tree
+plt.figure(figsize=(28, 14))
+
+plot_tree(
+    decision_tree=tree_model.named_steps["model"],
+    feature_names=feature_names,
+    class_names=["Not survived", "Survived"],
+    filled=True,
+)
+
+plt.show()
