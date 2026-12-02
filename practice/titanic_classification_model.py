@@ -7,7 +7,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score
+from sklearn.metrics import (
+    accuracy_score, confusion_matrix, roc_auc_score, precision_score, recall_score
+)
 
 # loading data
 data = pd.DataFrame(
@@ -105,3 +107,23 @@ f1_score = 2 * (precision * recall) / (precision + recall)
 roc_auc = roc_auc_score(y_val, pred_val)
 
 print(f"Validation data: precision={precision:.2f}, recall={recall:.2f}, ROC-AUC={roc_auc:.2f}")
+
+
+# ******************** Experiment with thresholds to find the best one **********************
+
+val_probs = tree_model.predict_proba(X_val)[:, 1]
+thresholds = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+result = []
+
+for t in thresholds:
+    prediction = (val_probs >= t).astype(int)
+
+    result.append({
+        "threshold": t,
+        "accuracy": accuracy_score(y_val, prediction),
+        "precision": precision_score(y_val, prediction, zero_division=0),
+        "recall": recall_score(y_val, prediction, zero_division=0),
+    })
+
+thresholds_df = pd.DataFrame(result).round(2)
+print(thresholds_df.head())
