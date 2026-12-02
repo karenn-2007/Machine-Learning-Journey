@@ -38,7 +38,7 @@ X_train, X_val, y_train, y_val = train_test_split(
 
 # plotting survivals
 
-print(f"Percentage of survived and non-survived passengers: {data["survived"].value_counts(normalize=True)}")
+print(f"Percentage of survived and non-survived passengers: {data["survived"].value_counts(normalize=True)}", end="\n\n")
 # data["survived"].value_counts().plot(kind="bar")
 # plt.xticks([0, 1], ["Not survived", "Survived"], rotation=0)
 # plt.ylabel("Number of passengers")
@@ -67,7 +67,7 @@ feature_importances = tree_model.named_steps["model"].feature_importances_
 
 features_series = pd.Series(feature_importances, index=feature_names).sort_values(ascending=False)
 
-print(features_series.head(10))
+print(features_series.head(), end="\n\n")
 
 # plotting tree
 
