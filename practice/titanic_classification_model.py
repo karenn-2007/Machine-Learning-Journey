@@ -130,19 +130,53 @@ print(thresholds_df.head())
 
 # plotting
 
-plt.figure(figsize=(8, 5))
+fig, ax = plt.subplots(1, 2, figsize=(14, 5))
 
-plt.plot(
+ax[0].plot(
     thresholds_df["threshold"],
     thresholds_df[["accuracy", "precision", "recall"]],
     marker="o",
     label=["Accuracy", "Precision", "Recall"]
 )
-plt.xlabel("Threshold")
-plt.ylabel("Score")
-plt.title("Validation metrics by threshold")
-plt.ylim(0, 1)
+ax[0].set_xlabel("Threshold")
+ax[0].set_ylabel("Score")
+ax[0].set_title("Validation metrics by threshold")
+ax[0].set_ylim(0, 1)
 
-plt.legend()
-plt.grid(alpha=0.3)
+ax[0].legend()
+ax[0].grid(alpha=0.3)
+
+
+# ******************** Overfitting visualization for biger depths **********************
+
+# full depth tree
+full_tree = Pipeline([
+    ("prep", preprocessor),
+    ("model", DecisionTreeClassifier(random_state=42))
+])
+full_tree.fit(X_train, y_train)
+
+print(f"Full tree accuracy on train data: {full_tree.score(X_train, y_train) * 100}%, "
+      f"on validation data: {full_tree.score(X_val, y_val) * 100}%")
+
+depths = range(1, 15)
+train_acc, val_acc = [], []
+
+for depth in depths:
+    tree = Pipeline([
+        ("prep", preprocessor),
+        ("model", DecisionTreeClassifier(max_depth=depth, random_state=42))
+    ])
+    tree.fit(X_train, y_train)
+
+    train_acc.append(tree.score(X_train, y_train))
+    val_acc.append(tree.score(X_val, y_val))
+
+ax[1].plot(depths, train_acc, label="Train accuracy")
+ax[1].plot(depths, val_acc, label="Validation accuracy")
+ax[1].set_xlabel("Depth")
+ax[1].set_ylabel("Accuracy")
+ax[1].set_title("Overfitting by changing the tree depth")
+ax[1].legend()
+
 plt.show()
