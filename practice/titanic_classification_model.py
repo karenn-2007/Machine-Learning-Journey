@@ -6,6 +6,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score
 
 # loading data
 data = pd.DataFrame(
@@ -68,13 +69,31 @@ features_series = pd.Series(feature_importances, index=feature_names).sort_value
 print(features_series.head(10))
 
 # plotting tree
-plt.figure(figsize=(28, 14))
 
-plot_tree(
-    decision_tree=tree_model.named_steps["model"],
-    feature_names=feature_names,
-    class_names=["Not survived", "Survived"],
-    filled=True,
-)
+# plt.figure(figsize=(28, 14))
+#
+# plot_tree(
+#     decision_tree=tree_model.named_steps["model"],
+#     feature_names=feature_names,
+#     class_names=["Not survived", "Survived"],
+#     filled=True,
+# )
+#
+# plt.show()
 
-plt.show()
+
+pred_train = tree_model.predict(X_train)
+pred_val = tree_model.predict(X_val)
+
+print(f"Train accuracy: {accuracy_score(y_train, pred_train) * 100}%")
+print(f"Validation accuracy: {accuracy_score(y_val, pred_val) * 100}%")
+
+cm = confusion_matrix(y_val, pred_val)
+tp, fn, fp, tn = cm.ravel()
+
+precision = tp / (tp + fp)
+recall = tp / (tp + fn)
+f1_score = 2 * (precision * recall) / (precision + recall)
+roc_auc = roc_auc_score(y_val, pred_val)
+
+print(f"Validation data: precision={precision:.2f}, recall={recall:.2f}, ROC-AUC={roc_auc:.2f}")
