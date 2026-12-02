@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
@@ -87,6 +88,13 @@ pred_val = tree_model.predict(X_val)
 
 print(f"Train accuracy: {accuracy_score(y_train, pred_train) * 100}%")
 print(f"Validation accuracy: {accuracy_score(y_val, pred_val) * 100}%")
+
+# baseline model accuracy vs our model accuracy
+
+dummy = DummyClassifier(strategy="most_frequent")
+dummy.fit(X_train, y_train)
+
+print(f"Baseline accuracy: {dummy.score(X_val, y_val) * 100}%")
 
 cm = confusion_matrix(y_val, pred_val)
 tp, fn, fp, tn = cm.ravel()
