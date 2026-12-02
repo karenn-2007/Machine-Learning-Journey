@@ -2,6 +2,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
 from sklearn.model_selection import train_test_split
 
 # loading data
@@ -28,4 +31,15 @@ X_train, X_val, y_train, y_val = train_test_split(
 print(f"Percentage of survived and non-survived passengers: {data["survived"].value_counts(normalize=True)}")
 data["survived"].value_counts().plot(kind="bar")
 plt.xticks([0, 1], ["Not survived", "Survived"], rotation=0)
+plt.ylabel("Number of passengers")
 plt.show()
+
+# one-hot encoding for categorical columns
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("cat", OneHotEncoder(drop="if_binary", handle_unknown="ignore"), categoric_cols),
+    ],
+    remainder="passthrough"
+)
+
