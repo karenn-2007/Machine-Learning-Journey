@@ -22,8 +22,8 @@ data = pd.DataFrame(
 data.info()
 
 # separating features and target
-numeric_cols = ["age", "siblings_spouses", "parents_children", "fare", "pclass"]
-categoric_cols = ["sex", "embarked"]
+numeric_cols = ["age", "siblings_spouses", "parents_children", "fare"]
+categoric_cols = ["pclass", "sex", "embarked"]
 
 X = data[numeric_cols + categoric_cols]
 y = data["survived"]
