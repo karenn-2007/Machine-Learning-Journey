@@ -97,7 +97,7 @@ dummy.fit(X_train, y_train)
 print(f"Baseline accuracy: {dummy.score(X_val, y_val) * 100}%")
 
 cm = confusion_matrix(y_val, pred_val)
-tp, fn, fp, tn = cm.ravel()
+tn, fp, fn, tp = cm.ravel()
 
 precision = tp / (tp + fp)
 recall = tp / (tp + fn)
