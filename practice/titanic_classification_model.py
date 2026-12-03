@@ -221,3 +221,21 @@ evaluate(tree_model, X_val, y_val, f"Decision tree with {tree_model.named_steps[
 evaluate(rf_model, X_val, y_val,
          f"Random forest with {rf_model.named_steps["model"].n_estimators} trees "
          f"and {rf_model.named_steps["model"].max_depth} depth")
+
+
+# thresholds experiment in random forest
+
+rf_val_probs = rf_model.predict_proba(X_val)[:, 1]
+
+result = []
+for t in thresholds:
+    pred = (rf_val_probs >= t).astype(int)
+
+    result.append({
+        "threshold": t,
+        "accuracy": accuracy_score(y_val, pred),
+        "precision": precision_score(y_val, pred, zero_division=0),
+        "recall": recall_score(y_val, pred, zero_division=0),
+    })
+
+print(pd.DataFrame(result).round(2))
