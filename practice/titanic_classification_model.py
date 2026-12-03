@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
@@ -185,3 +186,18 @@ for depth in depths:
 #
 # plt.show()
 
+
+
+# Random Forest model
+
+
+rf_model = Pipeline([
+    ("prep", preprocessor),
+    ("model", RandomForestClassifier(
+        n_estimators=300,
+        max_depth=3,
+        max_features="sqrt",
+        random_state=42
+    ))
+])
+rf_model.fit(X_train, y_train)
