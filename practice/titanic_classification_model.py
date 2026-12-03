@@ -195,9 +195,23 @@ rf_model = Pipeline([
     ("prep", preprocessor),
     ("model", RandomForestClassifier(
         n_estimators=300,
-        max_depth=3,
+        max_depth=6,
         max_features="sqrt",
-        random_state=42
+        random_state=42,
+        n_jobs=-1
     ))
 ])
 rf_model.fit(X_train, y_train)
+
+# function to calculate metrics
+def evaluate(model, X, y, name):
+    pred = model.predict(X)
+    p_pred = model.predict_proba(X)[:, 1]
+
+    print(
+        f"{name}: "
+        f"accuracy: {accuracy_score(y, pred):.2f}, "
+        f"precision: {precision_score(y, pred, zero_division=0):.2f}, "
+        f"recall: {recall_score(y, pred, zero_division=0):.2f}, "
+        f"ROC-AUC: {roc_auc_score(y, p_pred):.2f}"
+    )
