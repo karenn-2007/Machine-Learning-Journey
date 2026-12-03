@@ -91,6 +91,7 @@ pred_val = tree_model.predict(X_val)
 train_probabilities = tree_model.predict_proba(X_train)[:, 1]
 val_probabilities = tree_model.predict_proba(X_val)[:, 1]
 
+print("********** Decision Tree **********")
 print(f"Train accuracy: {accuracy_score(y_train, pred_train) * 100}%")
 print(f"Validation accuracy: {accuracy_score(y_val, pred_val) * 100}%")
 
@@ -106,7 +107,7 @@ tn, fp, fn, tp = cm.ravel()
 
 precision = tp / (tp + fp)
 recall = tp / (tp + fn)
-f1_score = 2 * (precision * recall) / (precision + recall)
+f1 = 2 * (precision * recall) / (precision + recall)
 roc_auc = roc_auc_score(y_val, val_probabilities)
 
 print(f"Validation data: precision={precision:.2f}, recall={recall:.2f}, ROC-AUC={roc_auc:.2f}")
@@ -129,25 +130,25 @@ for t in thresholds:
     })
 
 thresholds_df = pd.DataFrame(result).round(2)
-print(thresholds_df.head())
+print(thresholds_df)
 
 # plotting
 
-fig, ax = plt.subplots(1, 2, figsize=(14, 5))
-
-ax[0].plot(
-    thresholds_df["threshold"],
-    thresholds_df[["accuracy", "precision", "recall"]],
-    marker="o",
-    label=["Accuracy", "Precision", "Recall"]
-)
-ax[0].set_xlabel("Threshold")
-ax[0].set_ylabel("Score")
-ax[0].set_title("Validation metrics by threshold")
-ax[0].set_ylim(0, 1)
-
-ax[0].legend()
-ax[0].grid(alpha=0.3)
+# fig, ax = plt.subplots(1, 2, figsize=(14, 5))
+#
+# ax[0].plot(
+#     thresholds_df["threshold"],
+#     thresholds_df[["accuracy", "precision", "recall"]],
+#     marker="o",
+#     label=["Accuracy", "Precision", "Recall"]
+# )
+# ax[0].set_xlabel("Threshold")
+# ax[0].set_ylabel("Score")
+# ax[0].set_title("Validation metrics by threshold")
+# ax[0].set_ylim(0, 1)
+#
+# ax[0].legend()
+# ax[0].grid(alpha=0.3)
 
 
 # ******************** Overfitting visualization for biger depths **********************
@@ -175,14 +176,12 @@ for depth in depths:
     train_acc.append(tree.score(X_train, y_train))
     val_acc.append(tree.score(X_val, y_val))
 
-ax[1].plot(depths, train_acc, label="Train accuracy")
-ax[1].plot(depths, val_acc, label="Validation accuracy")
-ax[1].set_xlabel("Depth")
-ax[1].set_ylabel("Accuracy")
-ax[1].set_title("Overfitting by changing the tree depth")
-ax[1].legend()
-
-plt.show()
-
-# the optimal weight finded with this plot is depth=3
+# ax[1].plot(depths, train_acc, label="Train accuracy")
+# ax[1].plot(depths, val_acc, label="Validation accuracy")
+# ax[1].set_xlabel("Depth")
+# ax[1].set_ylabel("Accuracy")
+# ax[1].set_title("Overfitting by changing the tree depth")
+# ax[1].legend()
+#
+# plt.show()
 
