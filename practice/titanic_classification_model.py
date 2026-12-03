@@ -88,6 +88,9 @@ print(features_series.head(), end="\n\n")
 pred_train = tree_model.predict(X_train)
 pred_val = tree_model.predict(X_val)
 
+train_probabilities = tree_model.predict_proba(X_train)[:, 1]
+val_probabilities = tree_model.predict_proba(X_val)[:, 1]
+
 print(f"Train accuracy: {accuracy_score(y_train, pred_train) * 100}%")
 print(f"Validation accuracy: {accuracy_score(y_val, pred_val) * 100}%")
 
@@ -104,7 +107,7 @@ tn, fp, fn, tp = cm.ravel()
 precision = tp / (tp + fp)
 recall = tp / (tp + fn)
 f1_score = 2 * (precision * recall) / (precision + recall)
-roc_auc = roc_auc_score(y_val, pred_val)
+roc_auc = roc_auc_score(y_val, val_probabilities)
 
 print(f"Validation data: precision={precision:.2f}, recall={recall:.2f}, ROC-AUC={roc_auc:.2f}")
 
@@ -180,3 +183,6 @@ ax[1].set_title("Overfitting by changing the tree depth")
 ax[1].legend()
 
 plt.show()
+
+# the optimal weight finded with this plot is depth=3
+
