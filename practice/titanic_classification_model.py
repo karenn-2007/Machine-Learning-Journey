@@ -196,7 +196,6 @@ rf_model = Pipeline([
     ("model", RandomForestClassifier(
         n_estimators=300,
         max_depth=6,
-        max_features="sqrt",
         random_state=42,
         n_jobs=-1
     ))
@@ -215,3 +214,10 @@ def evaluate(model, X, y, name):
         f"recall: {recall_score(y, pred, zero_division=0):.2f}, "
         f"ROC-AUC: {roc_auc_score(y, p_pred):.2f}"
     )
+
+print("******* Models comparison on validation data *******")
+print(f"Baseline model accuracy: {dummy.score(X_val, y_val)}")
+evaluate(tree_model, X_val, y_val, f"Decision tree with {tree_model.named_steps["model"].max_depth}")
+evaluate(rf_model, X_val, y_val,
+         f"Random forest with {rf_model.named_steps["model"].n_estimators} trees "
+         f"and {rf_model.named_steps["model"].max_depth} depth")
