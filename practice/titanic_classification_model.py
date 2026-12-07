@@ -7,7 +7,9 @@ from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import (
+    train_test_split, StratifiedKFold, cross_validate, cross_val_score, GridSearchCV,
+)
 from sklearn.metrics import (
     accuracy_score, confusion_matrix, roc_auc_score, precision_score, recall_score
 )
@@ -239,3 +241,6 @@ for t in thresholds:
     })
 
 print(pd.DataFrame(result).round(2))
+
+
+# cross-validation for more efficient test
