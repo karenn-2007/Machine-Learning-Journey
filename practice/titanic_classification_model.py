@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.exceptions import UndefinedMetricWarning
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.dummy import DummyClassifier
@@ -11,7 +12,7 @@ from sklearn.model_selection import (
     train_test_split, StratifiedKFold, cross_validate, cross_val_score, GridSearchCV,
 )
 from sklearn.metrics import (
-    accuracy_score, confusion_matrix, roc_auc_score, precision_score, recall_score
+    accuracy_score, confusion_matrix, roc_auc_score, precision_score, recall_score, make_scorer
 )
 
 # loading data
@@ -244,3 +245,37 @@ print(pd.DataFrame(result).round(2))
 
 
 # cross-validation for more efficient test
+
+
+X_con = pd.concat([X_train, X_val])
+y_con = pd.concat([y_train, y_val])
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+models = {
+    "Baseline": dummy,
+    "Decision tree(depth=4)": tree_model,
+    "Decision tree(full depth)": full_tree,
+    "Random forest": rf_model
+}
+
+scoring = {
+    "accuracy": "accuracy",
+    "precision": make_scorer(precision_score, zero_division=0),
+    "recall": make_scorer(recall_score, zero_division=0),
+    "roc_auc": "roc_auc",
+}
+
+rows = []
+for name, model in models.items():
+    scores = cross_validate(
+        model, X_con, y_con,
+        cv=cv, scoring=scoring, return_train_score=True
+    )
+    row = {"model": name, "train_accuracy": scores["train_accuracy"].mean()}
+    for metric in scoring:
+        row[metric] = scores[f"test_{metric}"].mean()
+    rows.append(row)
+
+cv_results = pd.DataFrame(rows).set_index("model").round(3)
+print(cv_results)
