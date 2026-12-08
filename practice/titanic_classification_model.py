@@ -319,3 +319,18 @@ for name, pipe in [("Full fitted", full_tree), ("Pruned", pruned_tree)]:
 
 # visualization, that alpha ~ 0 brings to overfitting, mean alpha brings to lower train accuracy and
 # higher cv accuracy, and big alpha brings to underfitting (both train and cv accuracies are small)
+
+res = alpha_search.cv_results_
+
+plt.figure(figsize=(10, 5))
+
+plt.plot(alphas, res["mean_train_score"], label="Train accuracy")
+plt.plot(alphas, res["mean_test_score"], label="Test accuracy")
+plt.axvline(x=best_alpha, color="gray", linestyle="--", label="Best alpha")
+plt.xscale("symlog", linthresh=0.001)
+plt.xlabel("ccp_alpha")
+plt.ylabel("Accuracy score")
+plt.title("Cost complexity pruning")
+
+plt.legend()
+plt.show()
