@@ -14,6 +14,7 @@ from sklearn.model_selection import (
 from sklearn.metrics import (
     accuracy_score, confusion_matrix, roc_auc_score, precision_score, recall_score, make_scorer
 )
+from sklearn.utils._repr_html import params
 
 # loading data
 data = pd.DataFrame(
@@ -289,3 +290,21 @@ path = DecisionTreeClassifier(random_state=42).cost_complexity_pruning_path(X_co
 
 alphas = np.unique(np.clip(path.ccp_alphas[:-1], 0, None))
 print(f"Number of candidate alphas: {len(alphas)}")
+
+# finding the best alpha and training model with that alpha
+
+alpha_search = GridSearchCV(
+    estimator=clone(full_tree),
+    param_grid={"model__ccp_alpha": alphas},
+    cv=cv,
+    scoring="accuracy",
+    return_train_score=True,
+    n_jobs=-1
+)
+alpha_search.fit(X_con, y_con)
+
+best_alpha = alpha_search.best_params_["model__ccp_alpha"]
+pruned_tree = alpha_search.best_estimator_ # best pruned tree
+
+print(f"Best alpha: {best_alpha:.3f}")
+print(f"Best score: {alpha_search.best_score_:.3f}")
