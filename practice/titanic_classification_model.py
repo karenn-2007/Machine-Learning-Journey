@@ -308,3 +308,14 @@ pruned_tree = alpha_search.best_estimator_ # best pruned tree
 
 print(f"Best alpha: {best_alpha:.3f}")
 print(f"Best score: {alpha_search.best_score_:.3f}")
+
+
+# comparing full fitted and finded best-pruned trees
+
+for name, pipe in [("Full fitted", full_tree), ("Pruned", pruned_tree)]:
+    tree = pipe.named_steps["model"]
+    print(f"Name: {name}` depth={tree.get_depth()}, leaves={tree.get_n_leaves()}, "
+          f"train accuracy={pipe.score(X_con, y_con):.3f}")
+
+# visualization, that alpha ~ 0 brings to overfitting, mean alpha brings to lower train accuracy and
+# higher cv accuracy, and big alpha brings to underfitting (both train and cv accuracies are small)
