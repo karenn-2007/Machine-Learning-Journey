@@ -1,13 +1,13 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.exceptions import UndefinedMetricWarning
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
+from sklearn.base import clone
 from sklearn.model_selection import (
     train_test_split, StratifiedKFold, cross_validate, cross_val_score, GridSearchCV,
 )
@@ -279,3 +279,13 @@ for name, model in models.items():
 
 cv_results = pd.DataFrame(rows).set_index("model").round(3)
 print(cv_results)
+
+
+# cost complexity pruning for our full depth tree
+
+X_con_encoded = clone(preprocessor).fit_transform(X_con)
+
+path = DecisionTreeClassifier(random_state=42).cost_complexity_pruning_path(X_con_encoded, y_con)
+
+alphas = np.unique(np.clip(path.ccp_alphas[:-1], 0, None))
+print(f"Number of candidate alphas: {len(alphas)}")
