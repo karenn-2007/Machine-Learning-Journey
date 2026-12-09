@@ -9,12 +9,15 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.base import clone
 from sklearn.model_selection import (
-    train_test_split, StratifiedKFold, cross_validate, cross_val_score, GridSearchCV,
+    train_test_split, StratifiedKFold, cross_validate,
+    cross_val_score, GridSearchCV, RandomizedSearchCV,
 )
 from sklearn.metrics import (
-    accuracy_score, confusion_matrix, roc_auc_score, precision_score, recall_score, make_scorer
+    accuracy_score, confusion_matrix, roc_auc_score,
+    precision_score, recall_score, make_scorer
 )
-from sklearn.utils._repr_html import params
+from scipy.stats import randint
+
 
 # loading data
 data = pd.DataFrame(
@@ -281,6 +284,29 @@ for name, model in models.items():
 cv_results = pd.DataFrame(rows).set_index("model").round(3)
 print(cv_results)
 
+# hyperparameter tuning for random forest model
+
+param_distros = {
+    "model__n_estimators": randint(100, 400),
+    "model__min_samples_leaf": randint(1, 20),
+    "model__max_features": ["sqrt", "log2"]
+}
+
+rf_search = RandomizedSearchCV(
+    estimator=clone(rf_model),
+    param_distributions=param_distros,
+    n_iter=60,
+    cv=cv,
+    scoring="accuracy",
+    random_state=42,
+    n_jobs=-1
+)
+rf_search.fit(X_con, y_con)
+
+print(f"Best hyperparameters for random forest: {rf_search.best_params_}")
+print(f"Best score: {rf_search.best_score_}")
+
+best_rf = rf_search.best_estimator_
 
 # cost complexity pruning for our full depth tree
 
