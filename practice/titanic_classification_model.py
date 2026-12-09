@@ -366,4 +366,8 @@ res = alpha_search.cv_results_
 # plt.show()
 
 
-#
+
+
+# based on cross-validation results, the best model is tuned random forest, so we take it as final model
+
+evaluate(best_rf, X_test, y_test, name="Best model metrics on test data")
