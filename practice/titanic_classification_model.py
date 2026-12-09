@@ -271,7 +271,7 @@ rf_search = RandomizedSearchCV(
     param_distributions=param_distros,
     n_iter=60,
     cv=cv,
-    scoring="accuracy",
+    scoring="roc_auc",
     random_state=42,
     n_jobs=-1
 )
