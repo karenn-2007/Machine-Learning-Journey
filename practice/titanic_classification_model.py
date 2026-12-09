@@ -101,14 +101,14 @@ val_probabilities = tree_model.predict_proba(X_val)[:, 1]
 
 print("********** Decision Tree **********")
 print(f"Train accuracy: {accuracy_score(y_train, pred_train) * 100}%")
-print(f"Validation accuracy: {accuracy_score(y_val, pred_val) * 100}%")
+print(f"Validation accuracy: {accuracy_score(y_val, pred_val) * 100}%", end="\n\n")
 
 # baseline model accuracy vs our model accuracy
 
 dummy = DummyClassifier(strategy="most_frequent")
 dummy.fit(X_train, y_train)
 
-print(f"Baseline accuracy: {dummy.score(X_val, y_val) * 100}%")
+print(f"Baseline accuracy: {dummy.score(X_val, y_val) * 100}%", end="\n\n")
 
 cm = confusion_matrix(y_val, pred_val)
 tn, fp, fn, tp = cm.ravel()
@@ -118,7 +118,7 @@ recall = tp / (tp + fn)
 f1 = 2 * (precision * recall) / (precision + recall)
 roc_auc = roc_auc_score(y_val, val_probabilities)
 
-print(f"Validation data: precision={precision:.2f}, recall={recall:.2f}, ROC-AUC={roc_auc:.2f}")
+print(f"Validation data: precision={precision:.2f}, recall={recall:.2f}, ROC-AUC={roc_auc:.2f}", end="\n\n")
 
 
 # ******************** Experiment with thresholds to find the best one **********************
@@ -138,7 +138,7 @@ for t in thresholds:
     })
 
 thresholds_df = pd.DataFrame(result).round(2)
-print(thresholds_df)
+print(thresholds_df, end="\n\n")
 
 # plotting
 
@@ -169,7 +169,7 @@ full_tree = Pipeline([
 full_tree.fit(X_train, y_train)
 
 print(f"Full tree accuracy on train data: {full_tree.score(X_train, y_train) * 100}%, "
-      f"on validation data: {full_tree.score(X_val, y_val) * 100}%")
+      f"on validation data: {full_tree.score(X_val, y_val) * 100}%", end="\n\n")
 
 depths = range(1, 15)
 train_acc, val_acc = [], []
@@ -228,6 +228,7 @@ evaluate(tree_model, X_val, y_val, f"Decision tree with {tree_model.named_steps[
 evaluate(rf_model, X_val, y_val,
          f"Random forest with {rf_model.named_steps["model"].n_estimators} trees "
          f"and {rf_model.named_steps["model"].max_depth} depth")
+print()
 
 
 # thresholds experiment in random forest
@@ -245,7 +246,7 @@ for t in thresholds:
         "recall": recall_score(y_val, pred, zero_division=0),
     })
 
-print(pd.DataFrame(result).round(2))
+print(pd.DataFrame(result).round(2), end="\n\n")
 
 
 # cross-validation for more efficient test
@@ -259,7 +260,8 @@ cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 # hyperparameter tuning for random forest model
 
 param_distros = {
-    "model__n_estimators": randint(100, 400),
+    "model__n_estimators": [300],
+    "model__max_depth": [3, 4, 5, 6, 7, 8, 9, None],
     "model__min_samples_leaf": randint(1, 20),
     "model__max_features": ["sqrt", "log2"]
 }
@@ -350,15 +352,18 @@ for name, pipe in [("Full fitted", full_tree), ("Pruned", pruned_tree)]:
 
 res = alpha_search.cv_results_
 
-plt.figure(figsize=(10, 5))
+# plt.figure(figsize=(10, 5))
+#
+# plt.plot(alphas, res["mean_train_score"], label="Train accuracy")
+# plt.plot(alphas, res["mean_test_score"], label="Test accuracy")
+# plt.axvline(x=best_alpha, color="gray", linestyle="--", label="Best alpha")
+# plt.xscale("symlog", linthresh=0.001)
+# plt.xlabel("ccp_alpha")
+# plt.ylabel("Accuracy score")
+# plt.title("Cost complexity pruning")
+#
+# plt.legend()
+# plt.show()
 
-plt.plot(alphas, res["mean_train_score"], label="Train accuracy")
-plt.plot(alphas, res["mean_test_score"], label="Test accuracy")
-plt.axvline(x=best_alpha, color="gray", linestyle="--", label="Best alpha")
-plt.xscale("symlog", linthresh=0.001)
-plt.xlabel("ccp_alpha")
-plt.ylabel("Accuracy score")
-plt.title("Cost complexity pruning")
 
-plt.legend()
-plt.show()
+#
