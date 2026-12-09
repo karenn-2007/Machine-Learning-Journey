@@ -256,34 +256,6 @@ y_con = pd.concat([y_train, y_val])
 
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
-models = {
-    "Baseline": dummy,
-    "Decision tree(depth=4)": tree_model,
-    "Decision tree(full depth)": full_tree,
-    "Random forest": rf_model
-}
-
-scoring = {
-    "accuracy": "accuracy",
-    "precision": make_scorer(precision_score, zero_division=0),
-    "recall": make_scorer(recall_score, zero_division=0),
-    "roc_auc": "roc_auc",
-}
-
-rows = []
-for name, model in models.items():
-    scores = cross_validate(
-        model, X_con, y_con,
-        cv=cv, scoring=scoring, return_train_score=True
-    )
-    row = {"model": name, "train_accuracy": scores["train_accuracy"].mean()}
-    for metric in scoring:
-        row[metric] = scores[f"test_{metric}"].mean()
-    rows.append(row)
-
-cv_results = pd.DataFrame(rows).set_index("model").round(3)
-print(cv_results)
-
 # hyperparameter tuning for random forest model
 
 param_distros = {
@@ -307,6 +279,36 @@ print(f"Best hyperparameters for random forest: {rf_search.best_params_}")
 print(f"Best score: {rf_search.best_score_}")
 
 best_rf = rf_search.best_estimator_
+
+# all created models
+models = {
+    "Baseline": dummy,
+    "Decision tree(depth=4)": tree_model,
+    "Decision tree(full depth)": full_tree,
+    "Random forest": rf_model,
+    "Best random forest": best_rf
+}
+
+scoring = {
+    "accuracy": "accuracy",
+    "precision": make_scorer(precision_score, zero_division=0),
+    "recall": make_scorer(recall_score, zero_division=0),
+    "roc_auc": "roc_auc",
+}
+
+rows = []
+for name, model in models.items():
+    scores = cross_validate(
+        model, X_con, y_con,
+        cv=cv, scoring=scoring, return_train_score=True
+    )
+    row = {"model": name, "train_accuracy": scores["train_accuracy"].mean()}
+    for metric in scoring:
+        row[metric] = scores[f"test_{metric}"].mean()
+    rows.append(row)
+
+cv_results = pd.DataFrame(rows).set_index("model").round(3)
+print(cv_results)
 
 # cost complexity pruning for our full depth tree
 
