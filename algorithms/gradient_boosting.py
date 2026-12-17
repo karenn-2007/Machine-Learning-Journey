@@ -8,3 +8,10 @@ class GradientBoostingRegressor:
         self.n_estimators = n_estimators
         self.eta = learning_rate
         self.max_depth = max_depth
+
+    def fit(self, x: np.ndarray, y: np.ndarray):
+        pass
+
+    def predict(self, x):
+        pass
+
