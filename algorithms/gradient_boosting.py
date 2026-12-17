@@ -9,6 +9,8 @@ class GradientBoostingRegressor:
         self.n_estimators = n_estimators
         self.eta = learning_rate
         self.max_depth = max_depth
+        self.initial_ = None
+        self.trees_ = []  # here we can collect all the trees
 
     def fit(self, x, y):
         x = np.asarray(x)
@@ -18,7 +20,6 @@ class GradientBoostingRegressor:
         self.initial_ = np.mean(y) # as first prediction were taking mean of y
         F = np.full(n_samples, self.initial_)
 
-        self.trees_ = [] # here we can collect all trees
         for _ in range(self.n_estimators):
             residuals = y - F # negative gradient of loss function by F
             tree = DecisionTreeRegressor(max_depth=self.max_depth)
@@ -27,5 +28,9 @@ class GradientBoostingRegressor:
             self.trees_.append(tree)
 
     def predict(self, x):
-        pass
-
+        x = np.asarray(x)
+        F_0 = np.full(x.shape[0], self.initial_)
+        for tree in self.trees_:
+            predicted_residual = tree.predict(x)
+            F_0 += self.eta * predicted_residual
+        return F_0
