@@ -112,3 +112,8 @@ class GradientBoostingClassifierOwn:
 
         return np.column_stack([1 - proba, proba]) # first column is prob of being from 0 class and second
         # being from 1 class
+
+    def predict(self, x):
+        probs = self.predict_proba(x)[:, 1]
+
+        return (probs >= 0.5).astype(int)
