@@ -14,7 +14,7 @@ X_tr, X_te, y_tr, y_te = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
-# Our own realization
+# My own realization for regression gradient boosting
 
 class GradientBoostingRegressorOwn:
     def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3, random_state=42):
@@ -62,3 +62,16 @@ sklearn_pred = sklearn_regressor.predict(X_te)
 # comparing
 print(f"My model MSE: {mean_squared_error(my_pred, y_te)}")
 print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_te)}")
+
+
+
+# My own realization for classification gradient boosting
+
+class GradientBoostingClassifierOwn:
+    def __init__(self, n_estimators=100, learning_rate=0.05, max_depth=3, random_state=42):
+        self.n_estimators = n_estimators
+        self.eta = learning_rate
+        self.max_depth = max_depth
+        self.random_state = random_state
+        self.initial_ = None
+        self.trees_ = []
