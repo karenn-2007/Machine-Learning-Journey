@@ -2,7 +2,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifier
-from sklearn.metrics import mean_squared_error, accuracy_score
+from sklearn.metrics import mean_squared_error, accuracy_score, precision_score, recall_score
 from sklearn.datasets import make_regression, make_classification
 
 
@@ -69,7 +69,7 @@ sklearn_pred = sklearn_regressor.predict(X_reg_te)
 
 # comparing
 print(f"My model MSE: {mean_squared_error(my_pred, y_reg_te)}")
-print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_reg_te)}")
+print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_reg_te)}", end="\n\n")
 
 
 
@@ -138,6 +138,19 @@ sklearn_classifier = GradientBoostingClassifier(
 my_classifier.fit(X_clf_tr, y_clf_tr)
 sklearn_classifier.fit(X_clf_tr, y_clf_tr)
 
+my_clf_pred = my_classifier.predict(X_clf_te)
+sklearn_clf_pred = sklearn_classifier.predict(X_clf_te)
+
 # comparing by accuracy
-print(f"My classifier accuracy: {accuracy_score(y_clf_te, my_classifier.predict(X_clf_te))}")
-print(f"Sklearn classifier accuracy: {accuracy_score(y_clf_te, sklearn_classifier.predict(X_clf_te))}")
+print(f"My classifier accuracy: {accuracy_score(y_clf_te, my_clf_pred)*100}%")
+print(f"Sklearn classifier accuracy: {accuracy_score(y_clf_te, sklearn_clf_pred)*100}%", end="\n\n")
+
+# comparing by precision-recall
+my_precision = precision_score(y_clf_te, my_clf_pred)
+sklearn_precision = precision_score(y_clf_te, sklearn_clf_pred)
+
+my_recall = recall_score(y_clf_te, my_clf_pred)
+sklearn_recall = recall_score(y_clf_te, sklearn_clf_pred)
+
+print(f"My classifier` precision={my_precision*100}%, recall={my_recall*100}%")
+print(f"Sklearn classifier` precision={sklearn_precision*100}%, recall={sklearn_recall*100}%")
