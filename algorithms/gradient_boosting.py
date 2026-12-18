@@ -1,10 +1,21 @@
 import numpy as np
+from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.datasets import make_regression
 
+
+# simulating some data
+
+X, y = make_regression(n_samples=1000, n_features=10, noise=15, random_state=42)
+
+X_tr, X_te, y_tr, y_te = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
 
 # Our own realization
 
-class GradientBoostingRegressor:
+class GradientBoostingRegressorOwn:
     def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3):
         self.n_estimators = n_estimators
         self.eta = learning_rate
@@ -34,3 +45,8 @@ class GradientBoostingRegressor:
             predicted_residual = tree.predict(x)
             F_0 += self.eta * predicted_residual
         return F_0
+
+
+my_regressor = GradientBoostingRegressorOwn()
+sklearn_regressor = GradientBoostingRegressor(n_estimators=100, learning_rate=0.1, max_depth=3, random_state=42)
+
