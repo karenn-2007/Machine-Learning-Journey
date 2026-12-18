@@ -2,7 +2,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifier
-from sklearn.metrics import mean_squared_error
+from sklearn.metrics import mean_squared_error, accuracy_score
 from sklearn.datasets import make_regression, make_classification
 
 
@@ -76,7 +76,7 @@ print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_reg_te)}")
 # My own realization for classification gradient boosting
 
 def sigmoid(z):
-    return 1 / 1 + np.exp(-z)
+    return 1 / (1 + np.exp(-z))
 
 def logit(p):
     return np.log(p / (1 - p))
@@ -125,3 +125,19 @@ class GradientBoostingClassifierOwn:
         probs = self.predict_proba(x)[:, 1]
 
         return (probs >= 0.5).astype(int)
+
+
+my_classifier = GradientBoostingClassifierOwn()
+sklearn_classifier = GradientBoostingClassifier(
+    n_estimators=my_classifier.n_estimators,
+    learning_rate=my_classifier.eta,
+    max_depth=my_classifier.max_depth,
+    random_state=my_classifier.random_state
+)
+
+my_classifier.fit(X_clf_tr, y_clf_tr)
+sklearn_classifier.fit(X_clf_tr, y_clf_tr)
+
+# comparing by accuracy
+print(f"My classifier accuracy: {accuracy_score(y_clf_te, my_classifier.predict(X_clf_te))}")
+print(f"Sklearn classifier accuracy: {accuracy_score(y_clf_te, sklearn_classifier.predict(X_clf_te))}")
