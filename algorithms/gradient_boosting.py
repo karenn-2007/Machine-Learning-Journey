@@ -103,3 +103,12 @@ class GradientBoostingClassifierOwn:
             Z += self.eta * tree.predict(x) # updating previous prediction
             self.trees_.append(tree)
 
+    def predict_proba(self, x):
+        x = np.asarray(x)
+        Z0 = np.full(x.shape[0], self.initial_)
+        for tree in self.trees_:
+            Z0 += self.eta * tree.predict(x)
+        proba = sigmoid(Z0)
+
+        return np.column_stack([1 - proba, proba]) # first column is prob of being from 0 class and second
+        # being from 1 class
