@@ -90,3 +90,16 @@ class GradientBoostingClassifierOwn:
         p0 = np.clip(y.mean(), 1e-6, 1 - 1e-6) # to be safe from log(0) and division by zero
         self.initial_ = logit(p0)
         Z = np.full(n_samples, self.initial_)
+        for _ in range(self.n_estimators):
+            p = sigmoid(Z) # probabilities
+            negative_gradient = y - p
+
+            tree = DecisionTreeRegressor(
+                max_depth=self.max_depth,
+                random_state=self.random_state
+            )
+            tree.fit(x, negative_gradient) # training tree on the gradients
+
+            Z += self.eta * tree.predict(x) # updating previous prediction
+            self.trees_.append(tree)
+
