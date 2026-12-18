@@ -67,6 +67,12 @@ print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_te)}")
 
 # My own realization for classification gradient boosting
 
+def sigmoid(z):
+    return 1 / 1 + np.exp(-z)
+
+def logit(p):
+    return np.log(p / (1 - p))
+
 class GradientBoostingClassifierOwn:
     def __init__(self, n_estimators=100, learning_rate=0.05, max_depth=3, random_state=42):
         self.n_estimators = n_estimators
@@ -75,3 +81,12 @@ class GradientBoostingClassifierOwn:
         self.random_state = random_state
         self.initial_ = None
         self.trees_ = []
+
+    def fit(self, x, y):
+        x = np.asarray(x)
+        y = np.asarray(y)
+        n_samples = x.shape[0]
+
+        p0 = np.clip(y.mean(), 1e-6, 1 - 1e-6) # to be safe from log(0) and division by zero
+        self.initial_ = logit(p0)
+        Z = np.full(n_samples, self.initial_)
