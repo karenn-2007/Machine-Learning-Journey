@@ -2,6 +2,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.metrics import mean_squared_error
 from sklearn.datasets import make_regression
 
 
@@ -16,10 +17,11 @@ X_tr, X_te, y_tr, y_te = train_test_split(
 # Our own realization
 
 class GradientBoostingRegressorOwn:
-    def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3):
+    def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3, random_state=42):
         self.n_estimators = n_estimators
         self.eta = learning_rate
         self.max_depth = max_depth
+        self.random_state = random_state
         self.initial_ = None
         self.trees_ = []  # here we can collect all the trees
 
@@ -33,7 +35,7 @@ class GradientBoostingRegressorOwn:
 
         for _ in range(self.n_estimators):
             residuals = y - F # negative gradient of loss function by F
-            tree = DecisionTreeRegressor(max_depth=self.max_depth)
+            tree = DecisionTreeRegressor(max_depth=self.max_depth, random_state=self.random_state)
             tree.fit(x, residuals) # features of tree are x and target is residuals
             F += self.eta * tree.predict(x) # updating prediction on every step
             self.trees_.append(tree)
@@ -50,3 +52,13 @@ class GradientBoostingRegressorOwn:
 my_regressor = GradientBoostingRegressorOwn()
 sklearn_regressor = GradientBoostingRegressor(n_estimators=100, learning_rate=0.1, max_depth=3, random_state=42)
 
+# fitting models
+my_regressor.fit(X_tr, y_tr)
+sklearn_regressor.fit(X_tr, y_tr)
+
+my_pred = my_regressor.predict(X_te)
+sklearn_pred = sklearn_regressor.predict(X_te)
+
+# comparing
+print(f"My model MSE: {mean_squared_error(my_pred, y_te)}")
+print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_te)}")
