@@ -1,17 +1,25 @@
 import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeRegressor
-from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifier
 from sklearn.metrics import mean_squared_error
-from sklearn.datasets import make_regression
+from sklearn.datasets import make_regression, make_classification
 
 
-# simulating some data
+# simulating some data for regression
 
-X, y = make_regression(n_samples=1000, n_features=10, noise=15, random_state=42)
+X_reg, y_reg = make_regression(n_samples=1000, n_features=10, noise=15, random_state=42)
 
-X_tr, X_te, y_tr, y_te = train_test_split(
-    X, y, test_size=0.2, random_state=42
+X_reg_tr, X_reg_te, y_reg_tr, y_reg_te = train_test_split(
+    X_reg, y_reg, test_size=0.2, random_state=42
+)
+
+# simulating data for classification
+
+X_clf, y_clf = make_classification(n_samples=1000, n_features=10, n_informative=5, random_state=42)
+
+X_clf_tr, X_clf_te, y_clf_tr, y_clf_te = train_test_split(
+    X_clf, y_clf, test_size=0.2, random_state=42
 )
 
 # My own realization for regression gradient boosting
@@ -53,15 +61,15 @@ my_regressor = GradientBoostingRegressorOwn()
 sklearn_regressor = GradientBoostingRegressor(n_estimators=100, learning_rate=0.1, max_depth=3, random_state=42)
 
 # fitting models
-my_regressor.fit(X_tr, y_tr)
-sklearn_regressor.fit(X_tr, y_tr)
+my_regressor.fit(X_reg_tr, y_reg_tr)
+sklearn_regressor.fit(X_reg_tr, y_reg_tr)
 
-my_pred = my_regressor.predict(X_te)
-sklearn_pred = sklearn_regressor.predict(X_te)
+my_pred = my_regressor.predict(X_reg_te)
+sklearn_pred = sklearn_regressor.predict(X_reg_te)
 
 # comparing
-print(f"My model MSE: {mean_squared_error(my_pred, y_te)}")
-print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_te)}")
+print(f"My model MSE: {mean_squared_error(my_pred, y_reg_te)}")
+print(f"Sklearn model MSE: {mean_squared_error(sklearn_pred, y_reg_te)}")
 
 
 
