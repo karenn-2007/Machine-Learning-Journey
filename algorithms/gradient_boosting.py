@@ -5,6 +5,10 @@ from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifi
 from sklearn.metrics import mean_squared_error, accuracy_score, precision_score, recall_score
 from sklearn.datasets import make_regression, make_classification
 
+from xgboost import XGBClassifier
+from lightgbm import LGBMClassifier
+from catboost import CatBoostClassifier
+
 
 # simulating some data for regression
 
@@ -16,7 +20,10 @@ X_reg_tr, X_reg_te, y_reg_tr, y_reg_te = train_test_split(
 
 # simulating data for classification
 
-X_clf, y_clf = make_classification(n_samples=1000, n_features=10, n_informative=5, random_state=42)
+X_clf, y_clf = make_classification(
+    n_samples=20_000, n_features=30, n_informative=15,
+    random_state=42, n_redundant=5, flip_y=0.03
+)
 
 X_clf_tr, X_clf_te, y_clf_tr, y_clf_te = train_test_split(
     X_clf, y_clf, test_size=0.2, random_state=42
@@ -154,3 +161,9 @@ sklearn_recall = recall_score(y_clf_te, sklearn_clf_pred)
 
 print(f"My classifier` precision={my_precision*100}%, recall={my_recall*100}%")
 print(f"Sklearn classifier` precision={sklearn_precision*100}%, recall={sklearn_recall*100}%")
+
+
+
+
+# XGBoost, LightGBM, CatBoost
+
