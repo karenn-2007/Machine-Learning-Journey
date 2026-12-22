@@ -167,3 +167,21 @@ print(f"Sklearn classifier` precision={sklearn_precision*100}%, recall={sklearn_
 
 # XGBoost, LightGBM, CatBoost
 
+models = {
+    "Simple GB": GradientBoostingClassifier(
+        n_estimators=300, learning_rate=0.1, max_depth=3, random_state=42
+    ),
+    "XGBoost": XGBClassifier(
+        n_estimators=300, learning_rate=0.1, max_depth=4,
+        random_state=42, n_jobs=-1
+    ),
+    "LightGBM": LGBMClassifier(
+        n_estimators=300, learning_rate=0.1, num_leaves=15,
+        random_state=42, n_jobs=-1, verbose=-1
+    ),
+    "CatBoost": CatBoostClassifier(
+        iterations=300, learning_rate=0.1, depth=4,
+        random_seed=42, verbose=0
+    )
+}
+
