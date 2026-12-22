@@ -1,8 +1,10 @@
+import time
 import numpy as np
+import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifier
-from sklearn.metrics import mean_squared_error, accuracy_score, precision_score, recall_score
+from sklearn.metrics import mean_squared_error, accuracy_score, precision_score, recall_score, roc_auc_score
 from sklearn.datasets import make_regression, make_classification
 
 from xgboost import XGBClassifier
@@ -185,3 +187,22 @@ models = {
     )
 }
 
+rows = []
+for name, model in models.items():
+    start = time.perf_counter()
+    model.fit(X_clf_tr, y_clf_tr)
+    fit_time = time.perf_counter() - start
+
+    probs = model.predict_proba(X_clf_te)[:, 1]
+    predicts = (probs >= 0.5).astype(int)
+    row = {
+        "name": name,
+        "fit_time": fit_time,
+        "accuracy": accuracy_score(y_clf_te, predicts),
+        "roc_auc": roc_auc_score(y_clf_te, probs),
+    }
+    rows.append(row)
+
+res = pd.DataFrame(rows, columns=["name", "fit_time", "accuracy", "roc_auc"])
+
+print(res)
