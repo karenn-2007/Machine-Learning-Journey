@@ -23,7 +23,7 @@ X_reg_tr, X_reg_te, y_reg_tr, y_reg_te = train_test_split(
 # simulating data for classification
 
 X_clf, y_clf = make_classification(
-    n_samples=20_000, n_features=30, n_informative=15,
+    n_samples=50_000, n_features=30, n_informative=15,
     random_state=42, n_redundant=5, flip_y=0.03
 )
 
@@ -183,7 +183,7 @@ models = {
     ),
     "CatBoost": CatBoostClassifier(
         iterations=300, learning_rate=0.1, depth=4,
-        random_seed=42, verbose=0
+        random_seed=42, verbose=False, allow_writing_files=False
     )
 }
 
