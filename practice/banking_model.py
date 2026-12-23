@@ -1,5 +1,6 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split, StratifiedKFold, RandomizedSearchCV
+from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
 
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
@@ -78,3 +79,28 @@ for name, config in models.items():
         "best_roc_auc": search.best_score_
     })
 
+print(pd.DataFrame(scores).set_index("name"))
+
+# Randomized search results
+# Top 1. CatBoost
+# Top 2. XGBoost
+# Top 3. LightGBM
+
+
+# final test on test data
+
+test_scores = []
+for name, model in best_models.items():
+    prob = model.predict_proba(X_te)[:, 1]
+    pred = (prob >= 0.4).astype(int)
+
+    test_scores.append({
+        "name": name,
+        "accuracy": accuracy_score(y_te, pred),
+        "precision": precision_score(y_te, pred),
+        "recall": recall_score(y_te, pred),
+        "roc_auc": roc_auc_score(y_te, prob),
+    })
+
+print("------- Models scores on test data -------")
+print(pd.DataFrame(test_scores).set_index("name"))
