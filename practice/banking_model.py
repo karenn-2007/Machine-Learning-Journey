@@ -1,5 +1,5 @@
 import pandas as pd
-from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
+from sklearn.model_selection import train_test_split, StratifiedKFold, RandomizedSearchCV
 
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
@@ -18,38 +18,38 @@ X_tr, X_te, y_tr, y_te = train_test_split(
 
 
 models = {
-    "XGBoost": XGBClassifier(
-        n_estimators=100, learning_rate=0.1, max_depth=3,
-        random_state=42, verbosity=0
-    ),
-    "LightGBM": LGBMClassifier(
-        n_estimators=100, learning_rate=0.1, num_leaves=7,
-        random_state=42, verbose=0
-    ),
-    "CatBoost": CatBoostClassifier(
-        iterations=100, learning_rate=0.1, depth=3,
-        random_state=42, allow_writing_files=False, verbose=False
-    ),
+    "XGBoost": {
+        "model": XGBClassifier(random_state=42, n_jobs=1, verbosity=0),
+        "params": {
+            "n_estimators": [100, 200, 300, 400],
+            "learning_rate": [0.01, 0.03, 0.05, 0.1],
+            "max_depth": [3, 4, 5, 6],
+            "subsample": [0.6, 0.7, 0.8, 0.9, 1.0],
+            "colsample_bytree": [0.6, 0.7, 0.8, 0.9, 1.0],
+        }
+    },
+    "LightGBM": {
+        "model": LGBMClassifier(random_state=42, n_jobs=1, verbosity=0),
+        "params": {
+            "n_estimators": [100, 200, 300, 400],
+            "learning_rate": [0.01, 0.03, 0.05, 0.1],
+            "max_depth": [3, 4, 5, 6],
+            "num_leaves": [7, 15, 31, 63],
+            "subsample": [0.6, 0.7, 0.8, 0.9, 1.0],
+            "subsample_freq": [1],
+            "colsample_bytree": [0.6, 0.7, 0.8, 0.9, 1.0],
+        }
+    },
+    "CatBoost": {
+        "model": CatBoostClassifier(random_state=42, allow_writing_files=False, verbose=False, thread_count=1),
+        "params": {
+            "iterations": [100, 200, 300, 400],
+            "learning_rate": [0.01, 0.03, 0.05, 0.1],
+            "depth": [3, 4, 5, 6],
+            "l2_leaf_reg": [1, 3, 5, 7, 10],
+            "random_strength": [0.5, 1, 2, 5],
+            "bagging_temperature": [0.0, 0.5, 1.0],
+            "rsm": [0.6, 0.7, 0.8, 0.9, 1.0],
+        }
+    }
 }
-
-
-# cross validation
-
-cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-
-scoring = ["accuracy", "precision", "recall", "roc_auc"]
-
-rows = []
-for name, model in models.items():
-    scores = cross_validate(
-        model, X_tr, y_tr,
-        cv=cv, scoring=scoring,
-        n_jobs=-1, verbose=False
-    )
-    row = {"name": name}
-    for metric in scoring:
-        row[metric] = scores[f"test_{metric}"].mean()
-    rows.append(row)
-
-results = pd.DataFrame(rows).round(3).set_index("name")
-print(results)
