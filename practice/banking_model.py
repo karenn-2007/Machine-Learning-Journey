@@ -19,7 +19,7 @@ X_tr, X_te, y_tr, y_te = train_test_split(
 
 models = {
     "XGBoost": {
-        "model": XGBClassifier(random_state=42, n_jobs=1, verbosity=0),
+        "model": XGBClassifier(random_state=42, n_jobs=-1, verbosity=0),
         "params": {
             "n_estimators": [100, 200, 300, 400],
             "learning_rate": [0.01, 0.03, 0.05, 0.1],
@@ -29,11 +29,11 @@ models = {
         }
     },
     "LightGBM": {
-        "model": LGBMClassifier(random_state=42, n_jobs=1, verbosity=0),
+        "model": LGBMClassifier(random_state=42, n_jobs=-1, verbosity=-1),
         "params": {
             "n_estimators": [100, 200, 300, 400],
             "learning_rate": [0.01, 0.03, 0.05, 0.1],
-            "max_depth": [3, 4, 5, 6],
+            "max_depth": [-1],
             "num_leaves": [7, 15, 31, 63],
             "subsample": [0.6, 0.7, 0.8, 0.9, 1.0],
             "subsample_freq": [1],
@@ -41,7 +41,7 @@ models = {
         }
     },
     "CatBoost": {
-        "model": CatBoostClassifier(random_state=42, allow_writing_files=False, verbose=False, thread_count=1),
+        "model": CatBoostClassifier(random_state=42, allow_writing_files=False, verbose=False, thread_count=-1),
         "params": {
             "iterations": [100, 200, 300, 400],
             "learning_rate": [0.01, 0.03, 0.05, 0.1],
@@ -53,3 +53,28 @@ models = {
         }
     }
 }
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+scores = []
+best_models = {}
+for name, config in models.items():
+    search = RandomizedSearchCV(
+        estimator=config["model"],
+        param_distributions=config["params"],
+        cv=cv,
+        n_iter=30,
+        scoring="roc_auc",
+        random_state=42,
+        n_jobs=-1,
+        refit=True
+    )
+    search.fit(X_tr, y_tr)
+
+    best_models[name] = search.best_estimator_
+
+    scores.append({
+        "name": name,
+        "best_roc_auc": search.best_score_
+    })
+
